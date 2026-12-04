@@ -374,6 +374,9 @@
             <button class="tab-btn" data-tab="admin-jornadas">📋 Jornadas</button>
             <button class="tab-btn" data-tab="admin-boletas">📄 Boletas</button>
             <button class="tab-btn" data-tab="admin-config">⚙️ Config</button>
+            <button class="tab-btn" data-tab="admin-gastos">💸 Gastos</button>
+            <button class="tab-btn" data-tab="admin-facturas">🧾 Facturas</button>
+            <button class="tab-btn" data-tab="admin-reportes">📊 Reportes</button>
         </div>
 
         <!-- ===== TAB AGENDA DIARIA ===== -->
@@ -823,6 +826,89 @@
                 ☁️ <strong>Sincronización activa:</strong> Todos los cambios se guardan automáticamente en la nube (Firebase) y se sincronizan en todos los dispositivos.
             </div>
         </div>
+
+        <!-- TAB GASTOS -->
+        <div class="tab-content" id="tab-admin-gastos">
+            <h2>💸 Gestión de Gastos</h2>
+            <p style="color:#4a5568; margin-bottom:15px;">Registra los gastos de la empresa para el Estado de resultados.</p>
+            <form id="formGasto" onsubmit="guardarGasto(event)">
+                <input type="hidden" id="gastoEditId">
+                <div id="gastoFormTitulo" style="background:#e3f2fd; padding:10px 15px; border-radius:8px; margin-bottom:15px; color:#1a4a7a; font-weight:600;">➕ Nuevo gasto</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Fecha</label><input type="date" id="gastoFecha" required></div>
+                    <div class="form-group"><label>Categoría</label><select id="gastoCategoria" required>
+                        <option value="limpieza">Productos de limpieza</option>
+                        <option value="gasolina">Gasolina / Transporte</option>
+                        <option value="equipos">Equipos y herramientas</option>
+                        <option value="renta">Renta</option>
+                        <option value="seguros">Seguros</option>
+                        <option value="publicidad">Publicidad</option>
+                        <option value="otros">Otros</option>
+                    </select></div>
+                    <div class="form-group"><label>Descripción</label><input type="text" id="gastoDescripcion" required placeholder="Ej: Detergente, gasolina..."></div>
+                    <div class="form-group"><label>Proveedor (opcional)</label><input type="text" id="gastoProveedor" placeholder="Ej: Walmart, Costco..."></div>
+                    <div class="form-group"><label>Monto ($)</label><input type="number" id="gastoMonto" step="0.01" min="0.01" required></div>
+                    <div class="form-group"><label>Método de pago</label><select id="gastoMetodo">
+                        <option value="efectivo">💵 Efectivo</option>
+                        <option value="cheque">📄 Cheque</option>
+                        <option value="transferencia">🏦 Transferencia</option>
+                        <option value="tarjeta">💳 Tarjeta</option>
+                    </select></div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btnGuardarGasto">💾 Guardar gasto</button>
+                    <button type="button" class="btn btn-secondary" onclick="limpiarFormGasto()">🔄 Limpiar / Nuevo</button>
+                </div>
+            </form>
+            <hr style="margin:25px 0;">
+            <div class="form-grid">
+                <div class="form-group"><label>Mes</label><input type="month" id="gastoMesFiltro" onchange="renderGastos()"></div>
+                <div class="form-group"><label>Categoría</label><select id="gastoCategoriaFiltro" onchange="renderGastos()">
+                    <option value="">Todas las categorías</option>
+                    <option value="limpieza">Productos de limpieza</option>
+                    <option value="gasolina">Gasolina / Transporte</option>
+                    <option value="equipos">Equipos y herramientas</option>
+                    <option value="renta">Renta</option>
+                    <option value="seguros">Seguros</option>
+                    <option value="publicidad">Publicidad</option>
+                    <option value="otros">Otros</option>
+                </select></div>
+            </div>
+            <div id="resumenGastos" style="margin:10px 0;"></div>
+            <div class="table-wrapper"><table>
+                <thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Proveedor</th><th>Monto</th><th>Método</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaGastos"></tbody>
+            </table></div>
+            <h4 style="margin-top:20px;">Total por categoría (mes seleccionado)</h4>
+            <div id="resumenGastosCategoria"></div>
+        </div>
+
+        <!-- TAB FACTURAS -->
+        <div class="tab-content" id="tab-admin-facturas">
+            <h2>🧾 Facturas</h2>
+            <p style="color:#4a5568; margin-bottom:15px;">Una factura agrupa los cargos pendientes de un cliente. Al pagarla, los cargos se marcan pagados en la cuenta del cliente.</p>
+            <div class="form-grid">
+                <div class="form-group"><label>Cliente</label><select id="facClienteSelect" onchange="renderFacturas()"></select></div>
+            </div>
+            <div id="facPendientes"></div>
+            <div id="facDetalle"></div>
+            <hr style="margin:25px 0;">
+            <h3>📋 Facturas registradas</h3>
+            <div class="table-wrapper"><table>
+                <thead><tr><th>Factura</th><th>Cliente</th><th>Fecha</th><th>Vencimiento</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaFacturas"></tbody>
+            </table></div>
+        </div>
+
+        <!-- TAB REPORTES -->
+        <div class="tab-content" id="tab-admin-reportes">
+            <h2>📊 Estado de Resultados</h2>
+            <p style="color:#4a5568; margin-bottom:15px;">Base de efectivo: los ingresos se cuentan cuando se cobran, no cuando se factura.</p>
+            <div class="form-grid">
+                <div class="form-group"><label>Mes</label><input type="month" id="repMes" onchange="renderReportes()"></div>
+            </div>
+            <div id="repContenido"></div>
+        </div>
     </div>
     </div>
 
@@ -923,7 +1009,9 @@
         adelantosEmpleados: [],
         pagosServicios: [],
         pagosAutoEliminados: [],
-        cancelaciones: []
+        cancelaciones: [],
+        gastos: [],
+        facturas: []
     };
     // ============================================================
     // SISTEMA DE IDIOMA
@@ -1310,7 +1398,61 @@
             'cuenta_extra': '➕ Servicio extra',
             'cuenta_sin_fecha': 'Sin fecha programada',
             'cuenta_empleados_asignados': 'Empleados asignados',
-            'config_sincronizacion': '☁️ Sincronización activa: Todos los cambios se guardan automáticamente en la nube (Firebase) y se sincronizan en todos los dispositivos.'
+            'config_sincronizacion': '☁️ Sincronización activa: Todos los cambios se guardan automáticamente en la nube (Firebase) y se sincronizan en todos los dispositivos.',
+            // Fase 1: Contabilidad (gastos, facturas, reportes)
+            'tab_gastos': '💸 Gastos',
+            'tab_facturas': '🧾 Facturas',
+            'tab_reportes': '📊 Reportes',
+            'cat_limpieza': 'Productos de limpieza',
+            'cat_gasolina': 'Gasolina / Transporte',
+            'cat_equipos': 'Equipos y herramientas',
+            'cat_renta': 'Renta',
+            'cat_seguros': 'Seguros',
+            'cat_publicidad': 'Publicidad',
+            'cat_otros': 'Otros',
+            'gastos_sin': 'No hay gastos registrados en este mes.',
+            'gastos_total_mes': 'Total del mes',
+            'gastos_guardado': '✅ Gasto guardado',
+            'gastos_eliminar': '¿Eliminar este gasto?',
+            'gastos_editar_titulo': '✏️ Editar gasto',
+            'gastos_nuevo_titulo': '➕ Nuevo gasto',
+            'msg_gasto_monto': '⚠️ Escribe un monto válido mayor que cero.',
+            'msg_gasto_eliminado': '✅ Gasto eliminado',
+            'fac_sin_pendientes': 'Este cliente no tiene cargos pendientes para facturar.',
+            'fac_creada': '✅ Factura {num} creada',
+            'fac_confirmar_pagar': '¿Marcar esta factura como pagada? Se marcarán pagados todos sus cargos.',
+            'fac_confirmar_cancelar': '¿Cancelar esta factura? Los cargos volverán a quedar pendientes en la cuenta del cliente.',
+            'fac_pagada_msg': '✅ Factura pagada',
+            'fac_cancelada_msg': '✅ Factura cancelada',
+            'fac_sin_facturas': 'No hay facturas todavía.',
+            'fac_cargos': 'Cargos incluidos',
+            'fac_en_factura': 'En factura {num}',
+            'fac_detalle': 'Detalle de la factura',
+            'fac_marcar_pagada': '✅ Marcar como pagada',
+            'fac_cancelar': '❌ Cancelar factura',
+            'fac_crear': '🧾 Crear factura',
+            'fac_pendiente': 'Pendiente',
+            'fac_pagada': 'Pagada',
+            'fac_parcial': 'Parcial',
+            'fac_cancelada': 'Cancelada',
+            'fac_selecciona_cliente': 'Elige un cliente para ver sus cargos pendientes.',
+            'fac_ver': 'Ver',
+            'fac_fecha': 'Fecha',
+            'fac_vencimiento': 'Vencimiento',
+            'fac_metodo': 'Método',
+            'fac_fecha_pago': 'Fecha de pago',
+            'fac_estado': 'Estado',
+            'rep_ingresos': 'Ingresos (cobrado)',
+            'rep_gastos': 'Gastos operativos',
+            'rep_nomina': 'Nómina (boletas generadas)',
+            'rep_utilidad': 'Utilidad neta',
+            'rep_facturado': 'Total facturado en el mes',
+            'rep_cobrado': 'Total cobrado en el mes',
+            'rep_por_cobrar': 'Total por cobrar (pendiente)',
+            'rep_nota': 'Base de efectivo: los ingresos se cuentan cuando se cobran, no cuando se factura. La nómina son las boletas generadas en el mes. Reporte interno sencillo, no son estados financieros auditados; los impuestos no se calculan aquí.',
+            'rep_ytd': 'Acumulado del año (hasta {mes})',
+            'rep_mes_titulo': 'Mes seleccionado',
+            'rep_sin_gastos': 'Sin gastos en este periodo.',
         
         },
         
@@ -1695,7 +1837,61 @@
             'cuenta_extra': '➕ Extra service',
             'cuenta_sin_fecha': 'No scheduled date',
             'cuenta_empleados_asignados': 'Assigned employees',
-            'config_sincronizacion': '☁️ Sync active: All changes are automatically saved to the cloud (Firebase) and synced across all devices.'
+            'config_sincronizacion': '☁️ Sync active: All changes are automatically saved to the cloud (Firebase) and synced across all devices.',
+            // Phase 1: Accounting (expenses, invoices, reports)
+            'tab_gastos': '💸 Expenses',
+            'tab_facturas': '🧾 Invoices',
+            'tab_reportes': '📊 Reports',
+            'cat_limpieza': 'Cleaning supplies',
+            'cat_gasolina': 'Fuel / Transport',
+            'cat_equipos': 'Equipment & tools',
+            'cat_renta': 'Rent',
+            'cat_seguros': 'Insurance',
+            'cat_publicidad': 'Advertising',
+            'cat_otros': 'Other',
+            'gastos_sin': 'No expenses recorded this month.',
+            'gastos_total_mes': 'Month total',
+            'gastos_guardado': '✅ Expense saved',
+            'gastos_eliminar': 'Delete this expense?',
+            'gastos_editar_titulo': '✏️ Edit expense',
+            'gastos_nuevo_titulo': '➕ New expense',
+            'msg_gasto_monto': '⚠️ Enter a valid amount greater than zero.',
+            'msg_gasto_eliminado': '✅ Expense deleted',
+            'fac_sin_pendientes': 'This client has no pending charges to invoice.',
+            'fac_creada': '✅ Invoice {num} created',
+            'fac_confirmar_pagar': 'Mark this invoice as paid? All its charges will be marked paid.',
+            'fac_confirmar_cancelar': 'Cancel this invoice? Its charges will go back to pending in the client account.',
+            'fac_pagada_msg': '✅ Invoice paid',
+            'fac_cancelada_msg': '✅ Invoice canceled',
+            'fac_sin_facturas': 'No invoices yet.',
+            'fac_cargos': 'Charges included',
+            'fac_en_factura': 'In invoice {num}',
+            'fac_detalle': 'Invoice detail',
+            'fac_marcar_pagada': '✅ Mark as paid',
+            'fac_cancelar': '❌ Cancel invoice',
+            'fac_crear': '🧾 Create invoice',
+            'fac_pendiente': 'Pending',
+            'fac_pagada': 'Paid',
+            'fac_parcial': 'Partial',
+            'fac_cancelada': 'Canceled',
+            'fac_selecciona_cliente': 'Choose a client to see their pending charges.',
+            'fac_ver': 'View',
+            'fac_fecha': 'Date',
+            'fac_vencimiento': 'Due date',
+            'fac_metodo': 'Method',
+            'fac_fecha_pago': 'Payment date',
+            'fac_estado': 'Status',
+            'rep_ingresos': 'Income (collected)',
+            'rep_gastos': 'Operating expenses',
+            'rep_nomina': 'Payroll (paystubs generated)',
+            'rep_utilidad': 'Net profit',
+            'rep_facturado': 'Total billed in the month',
+            'rep_cobrado': 'Total collected in the month',
+            'rep_por_cobrar': 'Total receivable (pending)',
+            'rep_nota': 'Cash basis: income counts when collected, not when billed. Payroll is the paystubs generated in the month. Simple internal report, not audited financial statements; taxes are not calculated here.',
+            'rep_ytd': 'Year to date (through {mes})',
+            'rep_mes_titulo': 'Selected month',
+            'rep_sin_gastos': 'No expenses in this period.',
         }
     };
 
@@ -1768,7 +1964,7 @@
         
         // === TABS DEL ADMIN ===
         const tabBtnsAdmin = document.querySelectorAll('.admin-dashboard .tab-btn');
-        const tabsMap = ['tab_agenda', 'tab_semana', 'tab_mes', 'tab_empleados', 'tab_clientes', 'tab_jornadas', 'tab_boletas', 'tab_config'];
+        const tabsMap = ['tab_agenda', 'tab_semana', 'tab_mes', 'tab_empleados', 'tab_clientes', 'tab_jornadas', 'tab_boletas', 'tab_config', 'tab_gastos', 'tab_facturas', 'tab_reportes'];
         tabBtnsAdmin.forEach((btn, i) => { if (tabsMap[i]) btn.textContent = t(tabsMap[i]); });
         
         // === TABS DEL EMPLEADO ===
@@ -1790,9 +1986,19 @@
             '📋 Monitoreo de Jornadas': '📋 Job Monitoring',
             '📄 Boletas de Pago': '📄 Paystubs',
             '⚙️ Configuración': '⚙️ Settings',
+            '💸 Gestión de Gastos': '💸 Expense Management',
+            '🧾 Facturas': '🧾 Invoices',
+            '📊 Estado de Resultados': '📊 Profit & Loss',
+            '➕ Nuevo gasto': '➕ New expense',
+            '💾 Guardar gasto': '💾 Save expense',
+            '📋 Facturas registradas': '📋 Registered invoices',
+            'Total por categoría (mes seleccionado)': 'Total by category (selected month)',
             
             // === DESCRIPCIONES ===
             'Edita cualquier cliente con el botón ✏️ si solicitan cambios.': 'Edit any client with the ✏️ button if they request changes.',
+            'Registra los gastos de la empresa para el Estado de resultados.': 'Record business expenses for the Profit & Loss statement.',
+            'Una factura agrupa los cargos pendientes de un cliente. Al pagarla, los cargos se marcan pagados en la cuenta del cliente.': 'An invoice groups a client\'s pending charges. Paying it marks the charges paid in the client account.',
+            'Base de efectivo: los ingresos se cuentan cuando se cobran, no cuando se factura.': 'Cash basis: income counts when collected, not when billed.',
             'Los empleados marcan entrada/salida con geolocalización. Puedes modificar las horas aquí.': 'Employees clock in/out with geolocation. You can modify hours here.',
             'Clientes que tocan según sus días y frecuencia programados.': 'Clients scheduled according to their days and frequency.',
             'Calendario mensual con todos los clientes programados por día.': 'Monthly calendar with all scheduled clients per day.',
@@ -1876,6 +2082,21 @@
             'Pago': 'Payment',
             'Método': 'Method',
             'Monto': 'Amount',
+            'Método de pago': 'Payment method',
+            'Categoría': 'Category',
+            'Descripción': 'Description',
+            'Proveedor (opcional)': 'Vendor (optional)',
+            'Proveedor': 'Vendor',
+            'Mes': 'Month',
+            'Vencimiento': 'Due date',
+            'Todas las categorías': 'All categories',
+            'Productos de limpieza': 'Cleaning supplies',
+            'Gasolina / Transporte': 'Fuel / Transport',
+            'Equipos y herramientas': 'Equipment & tools',
+            'Renta': 'Rent',
+            'Seguros': 'Insurance',
+            'Publicidad': 'Advertising',
+            'Otros': 'Other',
             'Concepto': 'Concept',
             'Notas': 'Notes',
             
@@ -2090,9 +2311,19 @@
             '📋 Job Monitoring': '📋 Monitoreo de Jornadas',
             '📄 Paystubs': '📄 Boletas de Pago',
             '⚙️ Settings': '⚙️ Configuración',
+            '💸 Expense Management': '💸 Gestión de Gastos',
+            '🧾 Invoices': '🧾 Facturas',
+            '📊 Profit & Loss': '📊 Estado de Resultados',
+            '➕ New expense': '➕ Nuevo gasto',
+            '💾 Save expense': '💾 Guardar gasto',
+            '📋 Registered invoices': '📋 Facturas registradas',
+            'Total by category (selected month)': 'Total por categoría (mes seleccionado)',
             
             // === DESCRIPCIONES ===
             'Edit any client with the ✏️ button if they request changes.': 'Edita cualquier cliente con el botón ✏️ si solicitan cambios.',
+            'Record business expenses for the Profit & Loss statement.': 'Registra los gastos de la empresa para el Estado de resultados.',
+            'An invoice groups a client\'s pending charges. Paying it marks the charges paid in the client account.': 'Una factura agrupa los cargos pendientes de un cliente. Al pagarla, los cargos se marcan pagados en la cuenta del cliente.',
+            'Cash basis: income counts when collected, not when billed.': 'Base de efectivo: los ingresos se cuentan cuando se cobran, no cuando se factura.',
             'Employees clock in/out with geolocation. You can modify hours here.': 'Los empleados marcan entrada/salida con geolocalización. Puedes modificar las horas aquí.',
             'Clients scheduled according to their days and frequency.': 'Clientes que tocan según sus días y frecuencia programados.',
             'Monthly calendar with all scheduled clients per day.': 'Calendario mensual con todos los clientes programados por día.',
@@ -2173,6 +2404,20 @@
             'Payment': 'Pago',
             'Method': 'Método',
             'Amount': 'Monto',
+            'Payment method': 'Método de pago',
+            'Category': 'Categoría',
+            'Description': 'Descripción',
+            'Vendor (optional)': 'Proveedor (opcional)',
+            'Vendor': 'Proveedor',
+            'Month': 'Mes',
+            'Due date': 'Vencimiento',
+            'All categories': 'Todas las categorías',
+            'Cleaning supplies': 'Productos de limpieza',
+            'Fuel / Transport': 'Gasolina / Transporte',
+            'Equipment & tools': 'Equipos y herramientas',
+            'Rent': 'Renta',
+            'Insurance': 'Seguros',
+            'Advertising': 'Publicidad',
             'Concept': 'Concepto',
             'Notes': 'Notas',
             
@@ -2483,6 +2728,9 @@
             renderClientes(getData());
             renderJornadas(getData());
             renderBoletas(getData());
+            renderGastos();
+            renderFacturas();
+            renderReportes();
             if (typeof actualizarPreviewJornada === 'function') actualizarPreviewJornada();
             // También renderizar paneles del empleado si está logueado
             if (empleadoActual) {
@@ -2647,7 +2895,9 @@
             adelantosEmpleados: [],
             pagosServicios: [],
             pagosAutoEliminados: [],
-            cancelaciones: []
+            cancelaciones: [],
+            gastos: [],
+            facturas: []
         };
         
         await guardarEnFirebase();
@@ -2741,7 +2991,9 @@
             adelantosEmpleados: [],
             pagosServicios: [],
             pagosAutoEliminados: [],
-            cancelaciones: []
+            cancelaciones: [],
+            gastos: [],
+            facturas: []
         };
         const res = insertarEjemplos(datosGlobales, false);
         await guardarEnFirebase();
@@ -3133,6 +3385,9 @@
         renderSemana();
         renderMes();
         renderPagosClientes();
+        renderGastos();
+        renderFacturas();
+        renderReportes();
     }
 
     function renderEmpleados(data) {
@@ -4088,8 +4343,10 @@ function renderListaAdmins() {
         const manualesPagados = cuenta.manuales.filter(p => p.concepto !== 'extra').sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
         const extras = cuenta.manuales.filter(p => p.concepto === 'extra').sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
 
-        const filaPendiente = p => `<li class="pago-item">
-            <div class="info"><strong>${formatoFecha(p.fecha)} · ${nombreDia(p.fecha)}</strong><br><span>${servTxt} — ${t('cuenta_trabajo_hecho')}</span></div>
+        const filaPendiente = p => {
+            const fac = facturaActivaDeCargo(p.id);
+            return `<li class="pago-item">
+            <div class="info"><strong>${formatoFecha(p.fecha)} · ${nombreDia(p.fecha)}</strong><br><span>${servTxt} — ${t('cuenta_trabajo_hecho')}</span>${fac ? `<br><span class="badge badge-info">🧾 ${t('fac_en_factura').replace('{num}', fac.numero)}</span>` : ''}</div>
             <span class="monto">$${(p.monto || 0).toFixed(2)}</span>
             <div class="acciones">
                 <select id="metodo_${p.id}" class="input-fecha" aria-label="${t('cuenta_metodo')}">
@@ -4102,6 +4359,7 @@ function renderListaAdmins() {
                 <button class="btn btn-danger btn-sm" onclick="cancelarFechaCuenta('${cliente.id}', '${p.fecha}')">${t('cuenta_cancelar_fecha')}</button>
             </div>
         </li>`;
+        };
         const filaExtra = x => `<li class="pago-item">
             <div class="info"><strong>${formatoFecha(x.fecha)} · ${nombreDia(x.fecha)}</strong><br><span>${t('cuenta_extra')}${x.notas ? ' — ' + escHtml(x.notas) : ''}</span></div>
             <span class="monto">$${(x.monto || 0).toFixed(2)}</span>
@@ -4309,6 +4567,454 @@ function renderListaAdmins() {
             if (!datosGlobales.pagosAutoEliminados.includes(id)) datosGlobales.pagosAutoEliminados.push(id);
             saveData('pagosAutoEliminados', datosGlobales.pagosAutoEliminados);
         }
+    }
+
+
+    // ============================================================
+    // FASE 1: CONTABILIDAD — GASTOS, FACTURAS, ESTADO DE RESULTADOS
+    // Todo aditivo: nuevos arreglos (gastos, facturas), nuevas
+    // pestañas y nuevas funciones. No se cambia el comportamiento
+    // de ninguna función existente. La única excepción es una
+    // insignia "En factura FAC-000X" en la cuenta del cliente,
+    // que solo aparece cuando existe una factura activa.
+    // ============================================================
+
+    // ---------- GASTOS ----------
+    let gastoMesSel = '';
+    let gastoCatSel = '';
+
+    function etiquetaCategoriaGasto(cat) {
+        return t('cat_' + (cat || 'otros'));
+    }
+
+    function etiquetaMetodoGasto(m) {
+        return { efectivo: '💵 ' + t('respaldo_efectivo'), cheque: '📄 ' + t('respaldo_cheque'), transferencia: '🏦 ' + t('respaldo_transferencia'), tarjeta: '💳 ' + t('respaldo_tarjeta') }[m] || (m || '—');
+    }
+
+    function guardarGasto(e) {
+        e.preventDefault();
+        const data = getData();
+        const monto = parseFloat(document.getElementById('gastoMonto').value);
+        if (!monto || monto <= 0) { alert(t('msg_gasto_monto')); return; }
+        const id = document.getElementById('gastoEditId').value;
+        if (!data.gastos) data.gastos = [];
+        const gasto = {
+            fecha: document.getElementById('gastoFecha').value,
+            categoria: document.getElementById('gastoCategoria').value,
+            descripcion: (document.getElementById('gastoDescripcion').value || '').trim(),
+            proveedor: (document.getElementById('gastoProveedor').value || '').trim(),
+            monto: monto,
+            metodo: document.getElementById('gastoMetodo').value
+        };
+        if (id) {
+            const idx = data.gastos.findIndex(g => g.id === id);
+            if (idx !== -1) data.gastos[idx] = { ...data.gastos[idx], ...gasto };
+        } else {
+            gasto.id = generateId();
+            gasto.registro = new Date().toISOString();
+            data.gastos.push(gasto);
+        }
+        saveData('gastos', data.gastos);
+        limpiarFormGasto();
+        alert(t('gastos_guardado'));
+    }
+
+    function editarGasto(id) {
+        const data = getData();
+        const g = (data.gastos || []).find(x => x.id === id);
+        if (!g) return;
+        document.getElementById('gastoEditId').value = g.id;
+        document.getElementById('gastoFecha').value = g.fecha;
+        document.getElementById('gastoCategoria').value = g.categoria;
+        document.getElementById('gastoDescripcion').value = g.descripcion;
+        document.getElementById('gastoProveedor').value = g.proveedor || '';
+        document.getElementById('gastoMonto').value = g.monto;
+        document.getElementById('gastoMetodo').value = g.metodo;
+        document.getElementById('gastoFormTitulo').textContent = t('gastos_editar_titulo');
+        document.getElementById('btnGuardarGasto').textContent = t('btn_guardar');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function eliminarGasto(id) {
+        if (!confirm(t('gastos_eliminar'))) return;
+        const data = getData();
+        data.gastos = (data.gastos || []).filter(g => g.id !== id);
+        saveData('gastos', data.gastos);
+        alert(t('msg_gasto_eliminado'));
+    }
+
+    function limpiarFormGasto() {
+        document.getElementById('gastoEditId').value = '';
+        document.getElementById('gastoFecha').value = fechaLocalISO(new Date());
+        document.getElementById('gastoCategoria').value = 'limpieza';
+        document.getElementById('gastoDescripcion').value = '';
+        document.getElementById('gastoProveedor').value = '';
+        document.getElementById('gastoMonto').value = '';
+        document.getElementById('gastoMetodo').value = 'efectivo';
+        document.getElementById('gastoFormTitulo').textContent = t('gastos_nuevo_titulo');
+        document.getElementById('btnGuardarGasto').textContent = t('btn_guardar');
+    }
+
+    function renderGastos() {
+        const data = getData();
+        const mesInput = document.getElementById('gastoMesFiltro');
+        if (mesInput && !mesInput.value) mesInput.value = fechaLocalISO(new Date()).slice(0, 7);
+        if (mesInput) gastoMesSel = mesInput.value;
+        const catSel = document.getElementById('gastoCategoriaFiltro');
+        if (catSel) gastoCatSel = catSel.value || '';
+        const fechaInput = document.getElementById('gastoFecha');
+        if (fechaInput && !fechaInput.value) fechaInput.value = fechaLocalISO(new Date());
+        const tbody = document.getElementById('tablaGastos');
+        if (!tbody) return;
+        const todos = [...(data.gastos || [])].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+        const delMes = todos.filter(g => (g.fecha || '').slice(0, 7) === gastoMesSel);
+        const totalMes = delMes.reduce((s, g) => s + (g.monto || 0), 0);
+        const porCat = {};
+        delMes.forEach(g => { porCat[g.categoria] = (porCat[g.categoria] || 0) + (g.monto || 0); });
+        let lista = delMes;
+        if (gastoCatSel) lista = lista.filter(g => g.categoria === gastoCatSel);
+        const resumen = document.getElementById('resumenGastos');
+        if (resumen) resumen.innerHTML = `<div class="cuentas-resumen"><div class="cuenta-card pagado"><div class="monto">$${totalMes.toFixed(2)}</div><div class="label">${t('gastos_total_mes')} (${gastoMesSel || '—'})</div></div></div>`;
+        const resumenCat = document.getElementById('resumenGastosCategoria');
+        if (resumenCat) {
+            const cats = Object.keys(porCat).sort((a, b) => porCat[b] - porCat[a]);
+            resumenCat.innerHTML = cats.length
+                ? '<ul class="pago-lista">' + cats.map(c => `<li class="pago-item"><div class="info"><strong>${escHtml(etiquetaCategoriaGasto(c))}</strong></div><span class="monto">$${porCat[c].toFixed(2)}</span></li>`).join('') + '</ul>'
+                : `<p style="color:#4a5568;">${t('rep_sin_gastos')}</p>`;
+        }
+        if (!lista.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#4a5568;">${t('gastos_sin')}</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = lista.map(g => `<tr>
+            <td>${g.fecha ? formatoFecha(g.fecha) : '—'}</td>
+            <td>${escHtml(etiquetaCategoriaGasto(g.categoria))}</td>
+            <td><strong>${escHtml(g.descripcion || '—')}</strong></td>
+            <td>${escHtml(g.proveedor || '—')}</td>
+            <td>$${(g.monto || 0).toFixed(2)}</td>
+            <td>${escHtml(etiquetaMetodoGasto(g.metodo))}</td>
+            <td>
+                <button class="btn btn-warning btn-sm" onclick="editarGasto('${g.id}')">✏️</button>
+                <button class="btn btn-danger btn-sm" onclick="eliminarGasto('${g.id}')">🗑️</button>
+            </td>
+        </tr>`).join('');
+    }
+
+    // ---------- FACTURAS ----------
+    let facturaClienteSel = '';
+    let facturaDetalleId = '';
+
+    function siguienteNumeroFactura(data) {
+        let max = 0;
+        (data.facturas || []).forEach(f => {
+            const m = /FAC-(\d+)/.exec(f.numero || '');
+            if (m) max = Math.max(max, parseInt(m[1], 10));
+        });
+        return 'FAC-' + String(max + 1).padStart(4, '0');
+    }
+
+    // Factura activa (no cancelada) que contiene un cargo.
+    function facturaActivaDeCargo(cargoId) {
+        const data = getData();
+        return (data.facturas || []).find(f => f.estado !== 'cancelada' && (f.lineas || []).some(l => l.cargoId === cargoId)) || null;
+    }
+
+    function cargosPendientesFacturables(data, clienteId) {
+        const pagos = generarCargosServicio(data);
+        return pagos.filter(p => p.clienteId === clienteId && p.estado === 'pendiente' && !facturaActivaDeCargo(p.id));
+    }
+
+    // Guarda en Firebase el cargo automático si todavía no existe como
+    // registro (los cargos automáticos solo viven 56 días en la vista;
+    // al facturarlos quedan guardados para siempre).
+    function persistirCargo(cargo) {
+        const data = getData();
+        if (!data.pagosServicios) data.pagosServicios = [];
+        if (data.pagosServicios.some(p => p.id === cargo.id)) return;
+        data.pagosServicios.push({
+            id: cargo.id,
+            clienteId: cargo.clienteId,
+            fecha: cargo.fecha,
+            monto: cargo.monto,
+            estado: 'pendiente',
+            fechaPago: null,
+            metodo: null,
+            auto: !!cargo.auto
+        });
+        saveData('pagosServicios', data.pagosServicios);
+    }
+
+    // Marca un cargo como pagado con método y fecha dados, creando el
+    // registro si es un cargo automático todavía no guardado. Es la
+    // misma lógica que marcarPagoComoPagado, pero con método y fecha
+    // explícitos para pagar una factura completa.
+    function marcarCargoPagado(cargoId, metodo, fechaPago) {
+        const data = getData();
+        let pago = (data.pagosServicios || []).find(p => p.id === cargoId);
+        if (!pago) {
+            const cli = data.clientes.find(c => cargoId.includes(c.id));
+            if (!cli) return false;
+            const fechaAuto = cargoId.substring(cargoId.lastIndexOf('_') + 1);
+            pago = { id: cargoId, clienteId: cli.id, fecha: fechaAuto, monto: cli.costo, estado: 'pendiente', fechaPago: null, metodo: null, auto: true };
+            if (!data.pagosServicios) data.pagosServicios = [];
+            data.pagosServicios.push(pago);
+        }
+        pago.estado = 'pagado';
+        pago.metodo = metodo || 'efectivo';
+        pago.fechaPago = fechaPago || fechaLocalISO(new Date());
+        saveData('pagosServicios', data.pagosServicios);
+        return true;
+    }
+
+    function crearFactura() {
+        const data = getData();
+        const clienteId = facturaClienteSel || (document.getElementById('facClienteSelect') || {}).value;
+        if (!clienteId) return;
+        const cliente = data.clientes.find(c => c.id === clienteId);
+        if (!cliente) return;
+        const pendientes = cargosPendientesFacturables(data, clienteId);
+        if (!pendientes.length) { alert(t('fac_sin_pendientes')); return; }
+        pendientes.forEach(persistirCargo);
+        const hoy = new Date();
+        const venc = new Date(hoy); venc.setDate(venc.getDate() + 15);
+        const servTxt = { regular: t('serv_regular'), profunda: t('serv_profunda'), especial: t('serv_especial'), construccion: t('serv_construccion') }[cliente.servicio] || cliente.servicio || '';
+        const factura = {
+            id: generateId(),
+            numero: siguienteNumeroFactura(data),
+            clienteId: cliente.id,
+            fecha: fechaLocalISO(hoy),
+            fechaVencimiento: fechaLocalISO(venc),
+            lineas: pendientes.slice().sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')).map(p => ({ cargoId: p.id, fecha: p.fecha, descripcion: servTxt, monto: p.monto })),
+            total: pendientes.reduce((s, p) => s + (p.monto || 0), 0),
+            estado: 'pendiente',
+            fechaPago: null,
+            metodo: null,
+            registro: new Date().toISOString()
+        };
+        if (!data.facturas) data.facturas = [];
+        data.facturas.push(factura);
+        saveData('facturas', data.facturas);
+        facturaDetalleId = factura.id;
+        alert(t('fac_creada').replace('{num}', factura.numero));
+        renderFacturas();
+    }
+
+    // El estado se calcula desde los cargos (única fuente de verdad),
+    // así la factura y la cuenta del cliente nunca se contradicen.
+    // Solo 'cancelada' se guarda; el resto se deriva.
+    function estadoFactura(data, fac) {
+        if (fac.estado === 'cancelada') return 'cancelada';
+        if (!fac.lineas || !fac.lineas.length) return 'pendiente';
+        const pagos = generarCargosServicio(data);
+        let pagadas = 0;
+        fac.lineas.forEach(l => {
+            const p = pagos.find(x => x.id === l.cargoId);
+            if (p && p.estado === 'pagado') pagadas++;
+        });
+        if (pagadas === fac.lineas.length) return 'pagada';
+        if (pagadas > 0) return 'parcial';
+        return 'pendiente';
+    }
+
+    function pagarFactura(id) {
+        const data = getData();
+        const fac = (data.facturas || []).find(f => f.id === id);
+        if (!fac || fac.estado === 'cancelada') return;
+        if (!confirm(t('fac_confirmar_pagar'))) return;
+        const metodoSel = document.getElementById('facMetodoPago');
+        const fechaInput = document.getElementById('facFechaPago');
+        const metodo = metodoSel ? metodoSel.value : 'efectivo';
+        const fechaPago = fechaInput && fechaInput.value ? fechaInput.value : fechaLocalISO(new Date());
+        (fac.lineas || []).forEach(l => marcarCargoPagado(l.cargoId, metodo, fechaPago));
+        fac.fechaPago = fechaPago;
+        fac.metodo = metodo;
+        saveData('facturas', data.facturas);
+        alert(t('fac_pagada_msg'));
+        renderFacturas();
+    }
+
+    function cancelarFactura(id) {
+        const data = getData();
+        const fac = (data.facturas || []).find(f => f.id === id);
+        if (!fac || fac.estado === 'cancelada') return;
+        if (!confirm(t('fac_confirmar_cancelar'))) return;
+        fac.estado = 'cancelada';
+        saveData('facturas', data.facturas);
+        alert(t('fac_cancelada_msg'));
+        renderFacturas();
+    }
+
+    function cambiarVencimientoFactura(id, valor) {
+        if (!valor) return;
+        const data = getData();
+        const fac = (data.facturas || []).find(f => f.id === id);
+        if (!fac) return;
+        fac.fechaVencimiento = valor;
+        saveData('facturas', data.facturas);
+    }
+
+    function verFactura(id) {
+        facturaDetalleId = id;
+        renderFacturas();
+    }
+
+    function renderFacturas() {
+        const data = getData();
+        const sel = document.getElementById('facClienteSelect');
+        if (sel) {
+            const actual = facturaClienteSel || sel.value;
+            sel.innerHTML = (data.clientes || []).map(c => `<option value="${escHtml(c.id)}">${escHtml(c.nombre)}</option>`).join('');
+            if (data.clientes.some(c => c.id === actual)) { sel.value = actual; facturaClienteSel = actual; }
+            else if (data.clientes.length) { sel.value = data.clientes[0].id; facturaClienteSel = data.clientes[0].id; }
+            else facturaClienteSel = '';
+        }
+        const contPend = document.getElementById('facPendientes');
+        if (contPend) {
+            if (!facturaClienteSel) {
+                contPend.innerHTML = `<p style="color:#4a5568;">${t('fac_selecciona_cliente')}</p>`;
+            } else {
+                const cliente = data.clientes.find(c => c.id === facturaClienteSel);
+                const pendientes = cargosPendientesFacturables(data, facturaClienteSel);
+                const total = pendientes.reduce((s, p) => s + (p.monto || 0), 0);
+                contPend.innerHTML = `<h4>${t('fac_cargos')} — ${escHtml(cliente ? cliente.nombre : '')}</h4>` +
+                    (pendientes.length
+                        ? `<ul class="pago-lista">` + pendientes.map(p => `<li class="pago-item"><div class="info"><strong>${formatoFecha(p.fecha)} · ${nombreDia(p.fecha)}</strong></div><span class="monto">$${(p.monto || 0).toFixed(2)}</span></li>`).join('') + `</ul>
+                           <p><strong>Total: $${total.toFixed(2)}</strong></p>
+                           <button class="btn btn-primary" onclick="crearFactura()">${t('fac_crear')}</button>`
+                        : `<p style="color:#4a5568;">${t('fac_sin_pendientes')}</p>`);
+            }
+        }
+        const contDet = document.getElementById('facDetalle');
+        if (contDet) {
+            const fac = (data.facturas || []).find(f => f.id === facturaDetalleId);
+            if (!fac) { contDet.innerHTML = ''; }
+            else {
+                const cliente = data.clientes.find(c => c.id === fac.clienteId);
+                const estado = estadoFactura(data, fac);
+                const estadoTxt = { pendiente: t('fac_pendiente'), pagada: t('fac_pagada'), parcial: t('fac_parcial'), cancelada: t('fac_cancelada') }[estado];
+                const pagos = generarCargosServicio(data);
+                const lineasHtml = (fac.lineas || []).map(l => {
+                    const p = pagos.find(x => x.id === l.cargoId);
+                    const pagada = p && p.estado === 'pagado';
+                    return `<li class="pago-item"><div class="info"><strong>${formatoFecha(l.fecha)}</strong><br><span>${escHtml(l.descripcion || '')} ${pagada ? '· ✅ ' + t('fac_pagada') : '· ⏳ ' + t('fac_pendiente')}</span></div><span class="monto">$${(l.monto || 0).toFixed(2)}</span></li>`;
+                }).join('');
+                contDet.innerHTML = `<hr style="margin:20px 0;"><h4>${t('fac_detalle')} — ${escHtml(fac.numero)}</h4>
+                    <p>${escHtml(cliente ? cliente.nombre : '—')} · ${t('fac_fecha')}: ${formatoFecha(fac.fecha)} · ${t('fac_estado')}: <strong>${estadoTxt}</strong></p>
+                    <div class="form-grid">
+                        <div class="form-group"><label>${t('fac_vencimiento')}</label><input type="date" id="facVencInput" value="${fac.fechaVencimiento || ''}" onchange="cambiarVencimientoFactura('${fac.id}', this.value)"></div>
+                        <div class="form-group"><label>${t('fac_metodo')}</label><select id="facMetodoPago">
+                            <option value="efectivo">💵 ${t('respaldo_efectivo')}</option>
+                            <option value="cheque">📄 ${t('respaldo_cheque')}</option>
+                            <option value="transferencia">🏦 ${t('respaldo_transferencia')}</option>
+                            <option value="tarjeta">💳 ${t('respaldo_tarjeta')}</option>
+                        </select></div>
+                        <div class="form-group"><label>${t('fac_fecha_pago')}</label><input type="date" id="facFechaPago" value="${fechaLocalISO(new Date())}"></div>
+                    </div>
+                    <ul class="pago-lista">${lineasHtml}</ul>
+                    <p><strong>Total: $${(fac.total || 0).toFixed(2)}</strong></p>
+                    ${estado !== 'pagada' && estado !== 'cancelada' ? `<button class="btn btn-success" onclick="pagarFactura('${fac.id}')">${t('fac_marcar_pagada')}</button> ` : ''}
+                    ${estado !== 'cancelada' ? `<button class="btn btn-danger" onclick="cancelarFactura('${fac.id}')">${t('fac_cancelar')}</button>` : ''}`;
+            }
+        }
+        const tbody = document.getElementById('tablaFacturas');
+        if (!tbody) return;
+        const facturas = [...(data.facturas || [])].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+        if (!facturas.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#4a5568;">${t('fac_sin_facturas')}</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = facturas.map(f => {
+            const cliente = data.clientes.find(c => c.id === f.clienteId);
+            const estado = estadoFactura(data, f);
+            const estadoTxt = { pendiente: t('fac_pendiente'), pagada: t('fac_pagada'), parcial: t('fac_parcial'), cancelada: t('fac_cancelada') }[estado];
+            const badge = estado === 'pagada' ? 'badge-success' : estado === 'cancelada' ? 'badge-danger' : 'badge-warning';
+            return `<tr>
+                <td><strong>${escHtml(f.numero)}</strong></td>
+                <td>${escHtml(cliente ? cliente.nombre : '—')}</td>
+                <td>${f.fecha ? formatoFecha(f.fecha) : '—'}</td>
+                <td>${f.fechaVencimiento ? formatoFecha(f.fechaVencimiento) : '—'}</td>
+                <td>$${(f.total || 0).toFixed(2)}</td>
+                <td><span class="badge ${badge}">${estadoTxt}</span></td>
+                <td><button class="btn btn-info btn-sm" onclick="verFactura('${f.id}')">👁️ ${t('fac_ver')}</button></td>
+            </tr>`;
+        }).join('');
+    }
+
+    // ---------- ESTADO DE RESULTADOS ----------
+    let repMesSel = '';
+
+    // Base de efectivo: ingresos = pagos recibidos en el rango.
+    // Nómina = bruto de las boletas generadas en el rango.
+    // Facturado = cargos creados en el rango (servicios + extras).
+    function calcularEstadoResultados(data, desdeStr, hastaStr) {
+        const pagos = generarCargosServicio(data);
+        const ingServ = pagos.filter(p => p.estado === 'pagado' && (p.fechaPago || '') >= desdeStr && (p.fechaPago || '') <= hastaStr).reduce((s, p) => s + (p.monto || 0), 0);
+        const manuales = (data.pagosClientes || []);
+        const ingMan = manuales.filter(p => p.concepto !== 'extra' && (p.fecha || '') >= desdeStr && (p.fecha || '') <= hastaStr).reduce((s, p) => s + (p.monto || 0), 0);
+        const facServ = pagos.filter(p => (p.fecha || '') >= desdeStr && (p.fecha || '') <= hastaStr).reduce((s, p) => s + (p.monto || 0), 0);
+        const facExt = manuales.filter(p => p.concepto === 'extra' && (p.fecha || '') >= desdeStr && (p.fecha || '') <= hastaStr).reduce((s, p) => s + (p.monto || 0), 0);
+        const gastos = (data.gastos || []).filter(g => (g.fecha || '') >= desdeStr && (g.fecha || '') <= hastaStr);
+        const totGastos = gastos.reduce((s, g) => s + (g.monto || 0), 0);
+        const porCat = {};
+        gastos.forEach(g => { porCat[g.categoria] = (porCat[g.categoria] || 0) + (g.monto || 0); });
+        const nomina = (data.boletas || []).filter(b => {
+            const f = b.fechaGeneracion || b.periodoInicio || b.semanaInicio || '';
+            return f >= desdeStr && f <= hastaStr;
+        }).reduce((s, b) => s + (b.totalBruto || 0), 0);
+        const ingresos = ingServ + ingMan;
+        return { ingresos, ingServ, ingMan, facturado: facServ + facExt, gastos: totGastos, porCat, nomina, utilidad: ingresos - totGastos - nomina };
+    }
+
+    // Total por cobrar ahora, con la misma lógica de la cuenta del cliente.
+    function totalPorCobrar(data) {
+        const pagos = generarCargosServicio(data);
+        let total = 0;
+        (data.clientes || []).forEach(c => {
+            const r = calcularCuentaCliente(data, c, pagos);
+            if (r.debe > 0) total += r.debe;
+        });
+        return total;
+    }
+
+    function ultimoDiaMes(anio, mes) {
+        return fechaLocalISO(new Date(anio, mes, 0));
+    }
+
+    function bloqueEstadoResultados(titulo, res) {
+        const cats = Object.keys(res.porCat).sort((a, b) => res.porCat[b] - res.porCat[a]);
+        const catsHtml = cats.length
+            ? '<ul class="pago-lista">' + cats.map(c => `<li class="pago-item"><div class="info"><strong>${escHtml(etiquetaCategoriaGasto(c))}</strong></div><span class="monto">$${res.porCat[c].toFixed(2)}</span></li>`).join('') + '</ul>'
+            : `<p style="color:#4a5568;">${t('rep_sin_gastos')}</p>`;
+        return `<h4 style="margin-top:15px;">${escHtml(titulo)}</h4>
+        <div class="cuentas-resumen">
+            <div class="cuenta-card pagado"><div class="monto">$${res.ingresos.toFixed(2)}</div><div class="label">${t('rep_ingresos')}</div></div>
+            <div class="cuenta-card vencido"><div class="monto">$${res.gastos.toFixed(2)}</div><div class="label">${t('rep_gastos')}</div></div>
+            <div class="cuenta-card vencido"><div class="monto">$${res.nomina.toFixed(2)}</div><div class="label">${t('rep_nomina')}</div></div>
+            <div class="cuenta-card ${res.utilidad >= 0 ? 'pagado' : 'vencido'}"><div class="monto">$${res.utilidad.toFixed(2)}</div><div class="label">${t('rep_utilidad')}</div></div>
+        </div>
+        <p style="color:#4a5568; font-size:0.9rem;">${t('rep_facturado')}: <strong>$${res.facturado.toFixed(2)}</strong> · ${t('rep_cobrado')}: <strong>$${res.ingresos.toFixed(2)}</strong></p>
+        <h5>${t('rep_gastos')}</h5>${catsHtml}`;
+    }
+
+    function renderReportes() {
+        const data = getData();
+        const mesInput = document.getElementById('repMes');
+        if (mesInput && !mesInput.value) mesInput.value = fechaLocalISO(new Date()).slice(0, 7);
+        if (mesInput) repMesSel = mesInput.value;
+        const cont = document.getElementById('repContenido');
+        if (!cont) return;
+        const partes = (repMesSel || '').split('-');
+        const anio = parseInt(partes[0], 10) || new Date().getFullYear();
+        const mes = parseInt(partes[1], 10) || (new Date().getMonth() + 1);
+        const desde = anio + '-' + String(mes).padStart(2, '0') + '-01';
+        const hasta = ultimoDiaMes(anio, mes);
+        const resMes = calcularEstadoResultados(data, desde, hasta);
+        const resYtd = calcularEstadoResultados(data, anio + '-01-01', hasta);
+        const nombreMes = new Date(anio, mes - 1, 1).toLocaleDateString(idiomaActual === 'en' ? 'en-US' : 'es-ES', { month: 'long', year: 'numeric' });
+        cont.innerHTML = `<p class="nota-admin">💡 ${t('rep_nota')}</p>
+            ${bloqueEstadoResultados(t('rep_mes_titulo') + ': ' + nombreMes, resMes)}
+            ${bloqueEstadoResultados(t('rep_ytd').replace('{mes}', nombreMes), resYtd)}
+            <p style="color:#4a5568; font-size:0.9rem; margin-top:15px;">${t('rep_por_cobrar')}: <strong>$${totalPorCobrar(data).toFixed(2)}</strong></p>`;
     }
 
     // ============================================================
@@ -5558,6 +6264,9 @@ function renderListaAdmins() {
             if (contentId === 'admin-semana') renderSemana();
             if (contentId === 'admin-mes') renderMes();
             if (contentId === 'admin-clientes') renderPagosClientes();
+            if (contentId === 'admin-gastos') renderGastos();
+            if (contentId === 'admin-facturas') renderFacturas();
+            if (contentId === 'admin-reportes') renderReportes();
             if (contentId === 'admin-planillas' && typeof inicializarPlanilla === 'function') inicializarPlanilla();
             if (contentId === 'admin-config') {
                 renderResumenDescuentos(getData());
